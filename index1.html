@@ -1,0 +1,109 @@
+<!-- inventory.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Inventory System</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        h1 { font-size: 2.5rem; margin-bottom: 20px; }
+        .form-group { margin-bottom: 15px; font-size: 1.5rem; }
+        input[type="text"], input[type="number"] { padding: 5px; font-size: 1.2rem; border: 1px solid #ccc; }
+        button { font-size: 1.5rem; padding: 5px 40px; cursor: pointer; }
+        .toggle-section { margin: 20px 0; font-size: 1.3rem; display: flex; align-items: center; }
+        #viewTable { transform: scale(2); margin-left: 15px; cursor: pointer; }
+        table { width: 400px; border-collapse: collapse; margin-top: 10px; display: none; }
+        table, th, td { border: 1px solid black; }
+        th, td { padding: 10px; text-align: left; font-size: 1.2rem; }
+        .editing-input { width: 90%; font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+    <h1>Inventory System</h1>
+
+    <div class="form-group">
+        Item: <input type="text" id="itemInput">
+    </div>
+    <div class="form-group">
+        Quantity: <input type="number" id="qtyInput">
+    </div>
+    <button id="submitBtn">Submit</button>
+
+    <div class="toggle-section">
+        View table (Check the box) 
+        <input type="checkbox" id="viewTable">
+    </div>
+
+    <table id="inventoryTable">
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Quantity</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+            <!-- New items appear here -->
+        </tbody>
+    </table>
+
+    <script>
+        const viewCheckbox = document.getElementById('viewTable');
+        const inventoryTable = document.getElementById('inventoryTable');
+        const submitBtn = document.getElementById('submitBtn');
+        const tableBody = document.getElementById('tableBody');
+
+        // Toggle Table Visibility
+        viewCheckbox.addEventListener('change', () => {
+            inventoryTable.style.display = viewCheckbox.checked ? 'table' : 'none';
+        });
+
+        // Add Item to Inventory
+        submitBtn.addEventListener('click', () => {
+            const item = document.getElementById('itemInput').value;
+            const qty = document.getElementById('qtyInput').value;
+
+            if (item && qty) {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item}</td>
+                    <td class="qty-cell">${qty}</td>
+                `;
+                tableBody.appendChild(row);
+                
+                // Reset inputs
+                document.getElementById('itemInput').value = '';
+                document.getElementById('qtyInput').value = '';
+            }
+        });
+
+        // Double-click to Modify Quantity
+        tableBody.addEventListener('dblclick', (e) => {
+            if (e.target.classList.contains('qty-cell')) {
+                const cell = e.target;
+                const currentVal = cell.innerText;
+                
+                // Replace text with input field
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.className = 'editing-input';
+                input.value = currentVal;
+                
+                cell.innerText = '';
+                cell.appendChild(input);
+                input.focus();
+
+                // Save on Blur or Enter
+                const saveValue = () => {
+                    const newVal = input.value;
+                    cell.innerText = newVal || currentVal; // Fallback to old if empty
+                };
+
+                input.addEventListener('blur', saveValue);
+                input.addEventListener('keydown', (event) => {
+                    if (event.key === 'Enter') saveValue();
+                });
+            }
+        });
+    </script>
+</body>
+</html> 
